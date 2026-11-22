@@ -31,6 +31,10 @@ Status: **provisional** = waiting for confirmation from the data provider (L. Ne
 - **D-LOC-2** Extraction window = 3×3 native 10 m pixels (EPSG:32634 grid) centred on the pixel containing the sample point – per plan; 20 m bands are taken on the same grid (each 20 m pixel spans 2×2 of the 10 m grid).
 - **D-LOC-3** Water check = NDWI (B3 − B8)/(B3 + B8) > 0.5 across the 3×3 window; JRC GSW occurrence at the logged position is only 54 % (consistent with a shoreline pixel).
 
+## Preliminary contrast check (figure 04b, before Phase 3)
+- **D-PRE-1** Quick look only, not the Phase 4 result: L2A, 3×3 **median** (single zero-value pixels seen in 2022 L2A water would bias a mean), Cloud Score+ cs_cdf ≥ 0.8 in the window, good/non-artifact/non-spike in-situ median ±60 min (≥ 3 values), one scene per day (T34UDG preferred over T34UEG duplicate).
+- **D-PRE-2** Ice/snow screen: 3×3 median B2 > 0.08 → excluded. Lagoon water here has B2 < 0.06; 2026-03-14 (partly frozen lagoon, B4 = 0.12) passed cloud and in-situ QC (1.15 FNU) and would otherwise be a false "low turbidity" point. Phase 3 needs a proper ice check.
+
 ## Open questions for the data provider
 1. Logger clock: is the new station really on fixed UTC+3 (summer time all year)? (D-TZ)
 2. Exact GPS position and depth of the turbidity sensor; open lagoon or harbour basin side? The logged coordinate is on the shoreline – our provisional satellite point is 100 m east (D-LOC-1).
