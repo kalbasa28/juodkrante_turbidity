@@ -22,6 +22,13 @@ EE_PROJECT = "turbidity-515518"
 STATION_LAT = 55.5520
 STATION_LON = 21.1285
 
+# Provisional satellite sample point (Phase 2, docs/decisions.md D-LOC-1): logged position sits on the
+# shoreline/harbour structures; 100 m due east is the nearest point whose 3×3 S2 window is all open water.
+SAMPLE_LAT = 55.551998
+SAMPLE_LON = 21.130085
+ALT_SAMPLE_LAT = 55.551997  # 150 m east, sensitivity check
+ALT_SAMPLE_LON = 21.130878
+
 # First-pass QC periods (inclusive dates, UTC). Unconfirmed – awaiting data provider.
 PLAUSIBLE_PERIODS = [
     ("2022-06-30", "2023-01-31"),

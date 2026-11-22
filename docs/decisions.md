@@ -26,9 +26,14 @@ Status: **provisional** = waiting for confirmation from the data provider (L. Ne
 ## ERA5 (used so far for the clock check)
 - **D-ERA-1** `ECMWF/ERA5/HOURLY` at the station point. `ECMWF/ERA5_LAND/HOURLY` is masked (no values) over the lagoon pixel at the station → ERA5-Land is not usable there.
 
+## Station location (Phase 2)
+- **D-LOC-1** (provisional) Logged station position 55.5520 N, 21.1285 E lies on the shoreline / harbour structures: its 3×3 S2 window has NDWI(B3,B8) min −0.5…−0.6 and centre −0.01…0.13 on three clear summer scenes (2022-09-07, 2024-08-29, 2025-09-08) → mixed land/water pixels, unusable. **Satellite sample point = 100 m due east, 55.551998 N, 21.130085 E**: nearest point on an eastward transect whose whole 3×3 window is open water on all three scenes (NDWI min 0.61–0.67, same as water 200 m out). Alternative 150 m east (55.551997 N, 21.130878 E) kept for sensitivity. Script `src/station_location.py`, figure `04_station_location.png`, map `outputs/station_map.html`.
+- **D-LOC-2** Extraction window = 3×3 native 10 m pixels (EPSG:32634 grid) centred on the pixel containing the sample point – per plan; 20 m bands are taken on the same grid (each 20 m pixel spans 2×2 of the 10 m grid).
+- **D-LOC-3** Water check = NDWI (B3 − B8)/(B3 + B8) > 0.5 across the 3×3 window; JRC GSW occurrence at the logged position is only 54 % (consistent with a shoreline pixel).
+
 ## Open questions for the data provider
 1. Logger clock: is the new station really on fixed UTC+3 (summer time all year)? (D-TZ)
-2. Exact GPS position and depth of the turbidity sensor; open lagoon or harbour basin side?
+2. Exact GPS position and depth of the turbidity sensor; open lagoon or harbour basin side? The logged coordinate is on the shoreline – our provisional satellite point is 100 m east (D-LOC-1).
 3. Maintenance / cleaning / calibration log 2022–2026 (explains the 2023-11→2025-11 rise and the 2025-12 drop).
 4. Meaning and unit of old-station 2020–22 turbidity (NTU vs FBU, 120–1000 range).
 5. What are the periodic ~1220 FNU readings at minute :40 since 2025-11 (wiper cycle?)? (D-QC-2)
