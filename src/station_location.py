@@ -44,8 +44,24 @@ def fetch(image_id: str, cx: float, cy: float, half: int, bands=("B4", "B3", "B2
     return a, (x0, x0 + n * 10, y0 - n * 10, y0)
 
 
-def rgb(a: np.ndarray, gain: float = 3.5) -> np.ndarray:
-    return np.clip(a[..., :3] / 10000 * gain, 0, 1) ** (1 / 1.4)
+def stretch(a: np.ndarray, idx=(0, 1, 2), lo: float = 2, hi: float = 98) -> np.ndarray:
+    """Composite of bands `idx` with one common 2–98 % stretch (keeps the colour balance)."""
+    x = a[..., list(idx)]
+    p0, p1 = np.nanpercentile(x, [lo, hi])
+    return np.clip((x - p0) / (p1 - p0), 0, 1) ** (1 / 1.2)
+
+
+def rgb(a: np.ndarray) -> np.ndarray:  # true colour B4, B3, B2
+    return stretch(a, (0, 1, 2))
+
+
+def nir_false_colour(a: np.ndarray) -> np.ndarray:  # B8, B4, B3: water black, vegetation red
+    return stretch(a, (3, 0, 1))
+
+
+def to_uint8(x: np.ndarray) -> np.ndarray:
+    """folium rescales float images per channel to their max – hand it uint8 RGBA instead."""
+    return np.dstack([(x * 255).round().astype(np.uint8), np.full(x.shape[:2], 255, np.uint8)])
 
 
 def mark(ax, x, y, color, label, extent_m):
@@ -126,11 +142,14 @@ def main(candidates: dict[str, tuple[float, float]] | None = None):
         a, ext = fetch(sid, sx, sy, 250)
         lo0, la0 = TO_LL.transform(ext[0], ext[2])
         lo1, la1 = TO_LL.transform(ext[1], ext[3])
-        folium.raster_layers.ImageOverlay(
-            image=rgb(a), bounds=[[la0, lo0], [la1, lo1]], opacity=1.0, mercator_project=True,
-            name=f"Sentinel-2 L2A {date[:4]}-{date[4:6]}-{date[6:]} (10 m pixels)", show=(k == 0),
-            pixelated=True, overlay=True,
-        ).add_to(m)
+        label = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+        # mercator_project not needed: over 500 m the lat/lon -> Web Mercator stretch is < 0.1 m
+        for kind, img in (("true colour", rgb(a)), ("NIR false colour B8/B4/B3", nir_false_colour(a))):
+            folium.raster_layers.ImageOverlay(
+                image=to_uint8(img), bounds=[[la0, lo0], [la1, lo1]], opacity=1.0,
+                name=f"S2 L2A {label} {kind} (10 m pixels)", show=(k == 0 and kind == "true colour"),
+                pixelated=True, overlay=True,
+            ).add_to(m)
     for name, (x, y, c) in pts.items():
         lon, lat = TO_LL.transform(x, y)
         folium.Marker([lat, lon], tooltip=f"{name}: {lat:.5f} N, {lon:.5f} E").add_to(m)
