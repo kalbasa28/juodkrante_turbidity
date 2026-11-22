@@ -113,10 +113,24 @@ def main(candidates: dict[str, tuple[float, float]] | None = None):
         print(name, "NDWI (B3,B8) per scene:", [{k: round(v, 2) for k, v in s.items()} for s in stats])
 
     # Interactive map (static basemaps only – EE tile URLs expire)
+    # No OpenStreetMap layer: its tile servers return 403 to pages opened from file:// (no Referer).
+    # Esri imagery here only exists up to zoom 18 -> max_native_zoom=18, deeper zooms upscale those tiles.
     m = folium.Map(location=[C.STATION_LAT, C.STATION_LON], zoom_start=17, max_zoom=20, tiles=None)
     folium.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-                     attr="Esri World Imagery", name="Esri imagery", max_zoom=20).add_to(m)
-    folium.TileLayer("OpenStreetMap", name="OpenStreetMap").add_to(m)
+                     attr="Esri World Imagery", name="Esri imagery (online)", max_zoom=20,
+                     max_native_zoom=18).add_to(m)
+    # Sentinel-2 chips embedded in the HTML (no tile server needed). The UTM chip is placed by its lat/lon
+    # corner bounds; grid convergence here is ~0.1°, so the misplacement over 500 m is < 1 m.
+    for k, sid in enumerate(SCENES):
+        date = sid.split("/")[-1][:8]
+        a, ext = fetch(sid, sx, sy, 250)
+        lo0, la0 = TO_LL.transform(ext[0], ext[2])
+        lo1, la1 = TO_LL.transform(ext[1], ext[3])
+        folium.raster_layers.ImageOverlay(
+            image=rgb(a), bounds=[[la0, lo0], [la1, lo1]], opacity=1.0, mercator_project=True,
+            name=f"Sentinel-2 L2A {date[:4]}-{date[4:6]}-{date[6:]} (10 m pixels)", show=(k == 0),
+            pixelated=True, overlay=True,
+        ).add_to(m)
     for name, (x, y, c) in pts.items():
         lon, lat = TO_LL.transform(x, y)
         folium.Marker([lat, lon], tooltip=f"{name}: {lat:.5f} N, {lon:.5f} E").add_to(m)
