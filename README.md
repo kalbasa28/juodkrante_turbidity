@@ -1,7 +1,7 @@
 # juodkrante_turbidity
 
 Data pipeline: Juodkrantė in-situ turbidity (KU coastal station) × Sentinel-2 match-ups.
-Plan: `PLAN.md`. Every processing choice: `docs/decisions.md`.
+Plan: `PLAN.md`. Every processing choice: `docs/decisions.md`. **Current status / handoff: `docs/STATUS.md`.**
 
 Raw data are read (read-only) from `~/Documents/kursinis/03_data_raw/in_situ_stations/` (see `src/config.py`).
 
