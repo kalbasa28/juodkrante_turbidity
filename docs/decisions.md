@@ -35,6 +35,8 @@ Status: **provisional** = waiting for confirmation from the data provider (L. Ne
 - **D-PRE-1** Quick look only, not the Phase 4 result: L2A, 3×3 **median** (single zero-value pixels seen in 2022 L2A water would bias a mean), Cloud Score+ cs_cdf ≥ 0.8 in the window, good/non-artifact/non-spike in-situ median ±60 min (≥ 3 values), one scene per day (T34UDG preferred over T34UEG duplicate).
 - **D-PRE-2** Ice/snow screen: 3×3 median B2 > 0.08 → excluded. Lagoon water here has B2 < 0.06; 2026-03-14 (partly frozen lagoon, B4 = 0.12) passed cloud and in-situ QC (1.15 FNU) and would otherwise be a false "low turbidity" point. Phase 3 needs a proper ice check.
 
+- **D-LOC-4** (preliminary, fig 04c, `src/distance_check.py`) Offshore distance test on 66 clear, ice-free L2A overpasses with good in-situ ±1 h (3×3 medians 100–1000 m due east of the logged position). On average the water is the same out to 1 km (median B4 ratio to 100 m: 0.97–1.03), but single scenes differ ±10–15 % at 250 m and −22…+31 % at 1 km. Spearman ρ with in-situ: B4 0.57 / 0.59 / 0.58 / 0.48 / 0.50 / 0.43 and B5 0.65 / 0.69 / 0.66 / 0.57 / 0.53 / 0.40 at 100 / 150 / 250 / 400 / 600 / 1000 m → the link holds to ~250 m and weakens beyond 400 m. Sample point not changed yet (Rokas to decide).
+
 ## Open questions for the data provider
 1. Logger clock: is the new station really on fixed UTC+3 (summer time all year)? (D-TZ)
 2. Exact GPS position and depth of the turbidity sensor; open lagoon or harbour basin side? The logged coordinate is on the shoreline – our provisional satellite point is 100 m east (D-LOC-1).
