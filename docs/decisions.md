@@ -1,0 +1,36 @@
+# Decisions log
+
+Every processing choice with a one-line reason. Feeds the thesis methods chapter.
+Status: **provisional** = waiting for confirmation from the data provider (L. Nesteckytė, KU).
+
+## Environment
+- **D-ENV-1** Python 3.12, uv, exact pins in `pyproject.toml` + `uv.lock` – reproducibility.
+- **D-ENV-2** Earth Engine project `turbidity-515518`; auth via gcloud ADC with only the `earthengine` + `cloud-platform` scopes (2026-11-22) – the default `earthengine authenticate` flow also requests the Drive scope, which Google now blocks for gcloud's default client; Drive is not needed (no Drive exports).
+
+## In-situ parsing (Phase 1)
+- **D-IS-1** Turbidity variable: `Turb_ss_Avg` (FNU) for the new station (2022-06-30 →); `Turb_bs` (FBU) ignored – different optical channel; 2024–25 "Secchi" column ignored – derived, not measured.
+- **D-IS-2** Old station kept but flagged `suspect`: 2020–21 labelled "Drumstumas, NTU", 2022-01/02 file labelled "Turbidity, FBU" (matches metadata docx); values 120–1000 all year are implausible as NTU. Unit stored as labelled in each file.
+- **D-IS-3** Turbidity ≤ 0 → NaN – zeros mean "no data" (sensor off/ice periods are all-zero).
+- **D-IS-4** `NaN`/`NAN` strings and other non-numeric cells → NaN; blank trailing rows skipped.
+- **D-TZ** (provisional) **New-station logger clock = fixed UTC+3 all year, no DST.** Converted with `time_utc = clock − 3 h`. Evidence: (a) on every DST switch day 2022–2026 the files have exactly 30 evenly spaced 10-min records 01:00–06:00 – no missing spring hour, no repeated autumn hour, no duplicate stamps; (b) correlating diurnal anomalies (minus 24 h rolling mean) of station air temperature and wind speed with ERA5 hourly at the station, the best offset is +3.33 h (air) / +2.67 h (wind), the same in summer and winter and in every year (2.8–3.7 h); (c) the same method applied to the old station (documented UTC) gives +0.00 h, so the method has no bias. Precision ≈ ±0.5 h (broad correlation peak). This contradicts the metadata ("local time with DST"). Script: `src/check_timezone.py`, figure `00_timezone_offset_check.png`.
+- **D-TZ-2** Old station 2020–21: UTC (documented and confirmed by D-TZ (c)). Old station 2022-01/02 file: assumed UTC – no air temperature to test; flagged suspect anyway.
+- **D-IS-5** Overlapping timestamps between files (year boundaries, 3,683 rows): first file kept. New-station overlaps are identical in value after the UTC+3 conversion (also confirms all new files share one clock). Old 2020/2021 overlap (2020-12-31) differs slightly (median 0.6) – irrelevant, suspect data.
+- **D-IS-6** Station wind: 10-min mean > 30 m/s → NaN – error codes (335/852/1000) and isolated 30–56 m/s glitches next to data gaps (p99.9 = 15 m/s). Station wind is secondary; ERA5 will be used for wind.
+
+## In-situ QC (Phase 1)
+- **D-QC-1** (provisional) Period flag from the first-pass QC in AGENTS.md: `good` = new station inside 2022-06-30→2023-01-31, 2023-08-01→2023-10-31, 2025-12-01→2026-09-14 and value present; everything else `suspect`; no value → `missing`. Column `qc_reason` says why.
+- **D-QC-2** Values **> 1000 FNU → `artifact = True`**, value kept (Rokas' decision 2026-11-22). From 2025-11 on, isolated single readings of ~1170–1250 FNU (and ~1780–1840) appear mostly at minute :40 of every hour (4,994 of 6,552; rest at :20/:30) between neighbours of 0.1–20 FNU – a periodic sensor artifact (wiper cycle / error code?). Excluded from spike statistics, monthly medians and match-up medians.
+- **D-QC-3** Values **< 1 FNU inside plausible periods → `suspect`** (reason "likely under ice"). Jan–Mar 2026 has 18 / 65 / 54 % of readings below 1 FNU (many 0.003–0.3) – sensor under ice in the unusually cold 2026 winter (Rokas, 2026-11-22).
+- **D-QC-4** Automatic spike flag (separate column `spike`, does not change `qc_flag`): |x − rolling median| > max(5 × 1.4826 × rolling MAD, 5 FNU), centred 3 h window, ≥ 5 values; artifacts excluded. Flags 0.9 % of good values; result insensitive to k = 5–8 and 3–6 h window.
+
+## ERA5 (used so far for the clock check)
+- **D-ERA-1** `ECMWF/ERA5/HOURLY` at the station point. `ECMWF/ERA5_LAND/HOURLY` is masked (no values) over the lagoon pixel at the station → ERA5-Land is not usable there.
+
+## Open questions for the data provider
+1. Logger clock: is the new station really on fixed UTC+3 (summer time all year)? (D-TZ)
+2. Exact GPS position and depth of the turbidity sensor; open lagoon or harbour basin side?
+3. Maintenance / cleaning / calibration log 2022–2026 (explains the 2023-11→2025-11 rise and the 2025-12 drop).
+4. Meaning and unit of old-station 2020–22 turbidity (NTU vs FBU, 120–1000 range).
+5. What are the periodic ~1220 FNU readings at minute :40 since 2025-11 (wiper cycle?)? (D-QC-2)
+6. Was the sensor under ice in Jan–Mar 2026? (D-QC-3)
+7. 2023-08-01→03 starts at ~160 FNU, decaying – tail of the July 2023 anomaly? Should the plausible period start later?

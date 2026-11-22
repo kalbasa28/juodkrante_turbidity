@@ -1,0 +1,22 @@
+[project]
+name = "juodkrante-turbidity"
+version = "0.1.0"
+description = "Juodkrantė in-situ turbidity vs Sentinel-2: data pipeline and match-up analysis"
+requires-python = ">=3.12"
+dependencies = [
+    "earthengine-api==1.7.53",
+    "folium==1.0.0",
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "openpyxl==3.1.5",
+    "pandas==3.1.1",
+    "pillow==13.0.0",
+    "pyarrow==26.0.1",
+    "pypdf==7.1.1",
+    "python-docx==1.2.0",
+    "requests==2.34.2",
+    "xarray==2026.9.0",
+]
+
+[tool.uv]
+package = false
