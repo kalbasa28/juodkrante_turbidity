@@ -1,4 +1,4 @@
-# Status / handoff (last updated 2026-11-22)
+# Status / handoff (last updated 2026-12-05)
 
 Read this first, then `PLAN.md` (the task) and `docs/decisions.md` (every choice made, with reasons).
 
@@ -31,12 +31,18 @@ turbidity? The answer decides between training an own ML model and validating an
 | 1 | In-situ figures: timeline, monthly median + % missing, plausible-period zoom | `src/plot_insitu.py` | figs 01–03, `data/processed/juodkrante_monthly.csv` |
 | 2 | Station location vs S2 grid. The logged coordinate (55.5520 N, 21.1285 E, taken from imagery, not GPS) sits in the harbour entrance → mixed pixels. **Provisional sample point 100 m E: 55.551998 N, 21.130085 E** (alt. 150 m E) | `src/station_location.py` | fig 04, `outputs/station_map.html` (Esri + embedded S2 true/NIR layers) |
 | extra | Preliminary contrast check: S2 at low/med/high turbidity on one common stretch, plus scatter of all clear overpasses | `src/turbidity_contrast.py` | fig 04b |
+| side | Nemunas plume exploration: scene scan 2017–2026 (sediment vs bloom), showcase of 3 spring scenes, plume metrics, station turbidity vs wind (D-PLUME-1…9). Not Phase 3. | `src/plume_explore.py`, `src/plume_showcase.py` | figs 10, 10b, 10c, 11, 12, `outputs/plume_summary.md`, `data/processed/plume_metrics.csv` |
 
 Preliminary result (fig 04b, L2A only, cs_cdf ≥ 0.8, ±1 h): **74 clear match-ups**. Red B4 and red-edge
 B5 rise with turbidity (Spearman ρ 0.54 / 0.62) but with large scatter. Most match-ups are at 5–40 FNU.
 Scenes at 1.4 / 10.6 / 94 FNU are clearly different by eye; the high one is a late-summer bloom.
 Rokas found this promising. Current lean: validate an existing algorithm (Nechad / Dogliotti),
 possibly with a light local calibration, rather than an own ML model. Phase 4 decides.
+
+Plume result (see `outputs/plume_summary.md`): the clearest Nemunas plume (2018-04-08) reaches
+~11.5 km from the mouths and stays ~16 km south of the sensor; no selected plume reaches it. Station
+water is brighter than the lagoon median mostly under E/SE winds (median ratio 1.3) and close to it
+under W/NW winds (1.0) – correlation only, single ERA5 point.
 
 ## QC rules already agreed with Rokas (details in decisions.md)
 - `qc_flag` = good only for the new station inside the plausible periods (2022-06-30→2023-01-31,
