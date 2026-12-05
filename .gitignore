@@ -224,3 +224,6 @@ __marimo__/
 
 # project data (derived, large)
 data/
+
+# EE chip cache of the plume candidate figures
+outputs/figures/plume/.*.png
